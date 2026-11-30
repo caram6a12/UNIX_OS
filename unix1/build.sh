@@ -18,7 +18,7 @@ case "$srcfile" in
 esac
 
 pick() {
-    local c
+    c=""
     for c in "$@"; do
         command -v "$c" >/dev/null 2>&1 && { echo "$c"; return 0; }
     done
@@ -31,7 +31,7 @@ case "$kind" in
 esac
 
 extract_output() {
-    local file=$1 k=$2 line
+    file=$1; k=$2; line=""
     case "$k" in
         c|cpp)
             line=$(sed -n 's|^[[:space:]]*//[[:space:]]*Output:[[:space:]]*\([^[:space:]]*\).*$|\1|p' "$file" | sed -n 1p)
@@ -52,15 +52,15 @@ extract_output() {
 output_name=$(extract_output "$srcfile" "$kind") \
     || die "не найден комментарий 'Output: <имя>' в '$srcfile'" 4
 
-tmpdir=$(mktemp -d) || die "не удалось создать временный каталог" 6
-
 exit_handler() {
-    local rc=$?
+    rc=$?
     trap - EXIT HUP INT QUIT PIPE TERM
-    rm -rf -- "$tmpdir" 2>/dev/null || true
+    [ -n "${tmpdir:-}" ] && rm -rf -- "$tmpdir" 2>/dev/null || true
     exit "$rc"
 }
 trap exit_handler EXIT HUP INT QUIT PIPE TERM
+
+tmpdir=$(mktemp -d) || die "не удалось создать временный каталог" 6
 
 srcname=$(basename "$srcfile")
 cp "$srcfile" "$tmpdir/$srcname" || die "не удалось скопировать исходник" 6
@@ -83,8 +83,7 @@ esac
 cd "$olddir" || die "не удалось вернуться в исходный каталог" 6
 [ "$build_ok" -eq 0 ] || die "сборка '$srcfile' не удалась" 5
 
-srcdir=$(dirname "$srcfile")
-dest="$srcdir/$output_name"
+dest="$olddir/$output_name"
 
 if [ "$kind" = tex ]; then
     case "$output_name" in
