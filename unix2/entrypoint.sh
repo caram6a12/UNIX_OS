@@ -3,17 +3,21 @@
 DIR="/data"
 LOCK="$DIR/.sync.lock"
 
-ID=$(cat /proc/sys/kernel/random/uuid)
+ID=$$
 
 SEQ=1
-
+cleanup() {
+    [ -n "${CREATED:-}" ] && rm -f "$DIR/$CREATED" 2>/dev/null]
+}
+trap cleanup EXIT HUP INT QUIT TERM
 mkdir -p "$DIR"
 
 while true; do
     CREATED=""
 
-    exec 9>"$LOCK"
-    flock 9
+    while ! mkdir "$LOCK.dir" 2>/dev/null; do
+        sleep 1
+    done
 
     i=1
     while [ $i -le 999 ]; do
@@ -28,7 +32,7 @@ while true; do
         i=$((i + 1))
     done
 
-    exec 9>&-
+    rmdir "$LOCK.dir"
 
     if [ -z "$CREATED" ]; then
         sleep 1
