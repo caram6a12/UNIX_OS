@@ -5,7 +5,7 @@ LOCK="$DIR/.sync.lock"
 
 mkdir -p "$DIR"
 
-ID="${HOSTNAME:-$$}"
+ID="$HOSTNAME"
 SEQ=1
 
 exec 9>"$LOCK"
