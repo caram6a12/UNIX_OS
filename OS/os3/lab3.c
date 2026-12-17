@@ -5,7 +5,7 @@
 #include <linux/uaccess.h>
 #include <linux/timekeeping.h>
 
-#define SESSION_START 1799625600LL /* 2027-01-11 00:00:00 UTC */
+#define SESSION_START 1799625600LL
 
 static struct proc_dir_entry *proc_file;
 
