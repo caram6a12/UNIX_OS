@@ -1,4 +1,4 @@
-obj-m += tsulab.o
+obj-m += lab4.o
 PWD := $(CURDIR)
 
 all:
