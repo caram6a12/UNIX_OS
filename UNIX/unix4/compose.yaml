@@ -1,0 +1,42 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4
+    environment:
+      RABBITMQ_DEFAULT_USER: lab
+      RABBITMQ_DEFAULT_PASS: lab-local
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    image: scalable-api
+    init: true
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment: &broker
+      BROKER_USER: lab
+      BROKER_PASS: lab-local
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      target: worker
+    image: scalable-worker
+    init: true
+    restart: on-failure
+    stop_grace_period: 15s
+    environment: *broker
+    deploy:
+      replicas: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
